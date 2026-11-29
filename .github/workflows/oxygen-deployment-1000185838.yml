@@ -35,7 +35,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and Publish to Oxygen
-        run: npx shopify hydrogen deploy
+      - name: Build storefront
+        run: npm run build
+
+      - name: Publish to Oxygen
+        run: npm run deploy
         env:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000185838 }}

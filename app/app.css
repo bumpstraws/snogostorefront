@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-interactive-text);
+}
+
+img[src^="/icons/"] {
+  filter: invert(1);
+}
+
+.snogo-wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.075em;
+  line-height: 1;
+}
+
+.snogo-nav-link {
+  color: var(--color-on-surface);
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 150ms ease;
+  white-space: nowrap;
+}
+
+.snogo-nav-link:hover {
+  color: var(--color-accent);
+}
+
+.snogo-nav-link:focus-visible,
+.snogo-text-link:focus-visible,
+.snogo-help-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.snogo-hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(3.25rem, 7vw, 6.5rem);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.snogo-hero-placeholder::after {
+  color: rgb(247 247 245 / 0.07);
+  content: "SNOGO";
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(5rem, 14vw, 12rem);
+  font-weight: 700;
+  inset: 50% auto auto 50%;
+  letter-spacing: -0.08em;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.snogo-text-link {
+  color: var(--color-on-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-underline-offset: 0.35rem;
+  text-transform: uppercase;
+}
+
+.snogo-help-link {
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-on-surface);
+  display: flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  justify-content: space-between;
+  letter-spacing: 0.06em;
+  min-height: 3.75rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 150ms ease;
+}
+
+.snogo-help-link:hover {
+  color: var(--color-accent);
+}
+
+/* App-only CSS the frozen core (tokens.css) does not own.
+ *
+ * The core owns the design tokens AND the drawer *box* (.drawer-right /
+ * .drawer-left: position, size, surface, backdrop color, responsive width).
+ * It does NOT own the open/close MOTION or the body scroll lock — those are
+ * app-owned and live here.
+ *
+ * Do NOT add web fonts or @theme font overrides here: the core tokens lock the
+ * example typography to system-ui.
+ */
+
+/* Drawer slide-in animation.
+ * The cart drawer uses `.drawer-right` (slides from the inline-end edge); the
+ * mobile-nav drawer uses `.drawer-left` (slides from the inline-start edge).
+ * `overlay`/`display` with `allow-discrete` keep the dialog transitionable
+ * while it leaves the top layer on close. */
+.drawer-right,
+.drawer-left {
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+
+.drawer-right {
+  transform: translateX(100%);
+}
+
+.drawer-left {
+  transform: translateX(-100%);
+}
+
+.drawer-right[open],
+.drawer-left[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .drawer-right[open] {
+    transform: translateX(100%);
+  }
+
+  .drawer-left[open] {
+    transform: translateX(-100%);
+  }
+}
+
+/* Backdrop fade-in. The core sets the open backdrop color; here we make it
+ * start transparent so it can transition in (and back out on close). */
+.drawer-right::backdrop,
+.drawer-left::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 250ms ease-out,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+
+.drawer-right[open]::backdrop,
+.drawer-left[open]::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+@starting-style {
+  .drawer-right[open]::backdrop,
+  .drawer-left[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-right,
+  .drawer-left,
+  .drawer-right::backdrop,
+  .drawer-left::backdrop {
+    transition: none;
+  }
+}
+
+/* Body scroll lock while any drawer is open — pure CSS, no JS class toggling. */
+body:has(.drawer-right[open]),
+body:has(.drawer-left[open]) {
+  overflow: hidden;
+}
