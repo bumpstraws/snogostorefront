@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/cart-drawer";
 import { formatPrice } from "~/lib/money";
+import { usePartnerLocationRequired } from "~/lib/partner-ui";
 
 import { publishCartViewed } from "./AnalyticsTrackers";
 
@@ -86,6 +87,8 @@ export function CartLineItem({
   const { formProps, register } = useCartForm();
   const pendingLines = useCart((state) => state.pending.lines);
   const lineError = useCart((state) => state.errors.lines.get(line.id));
+  const locationRequired = usePartnerLocationRequired();
+  const checkoutError = useCart((state) => state.data.partnerCheckoutError === true);
   const merchandise = line.merchandise;
   const product = merchandise?.product;
   const pending = pendingLines.has(line.id);
@@ -149,9 +152,11 @@ export function CartLineItem({
               {attr.key}: {attr.value}
             </p>
           ))}
-        <p className={`text-on-surface mt-2 text-sm ${pending ? "opacity-50" : ""}`}>
-          {formatPrice(line.cost.totalAmount)}
-        </p>
+        {!locationRequired && !checkoutError ? (
+          <p className={`text-on-surface mt-2 text-sm ${pending ? "opacity-50" : ""}`}>
+            {formatPrice(line.cost.totalAmount)}
+          </p>
+        ) : null}
         <form
           {...formProps({ beforeSubmit: moveFocusBeforeRemoval })}
           className="mt-3 flex items-center gap-2"
@@ -232,6 +237,7 @@ function CartLines() {
 
 function CartFooter() {
   const cart = useCart((state) => state.data);
+  const locationRequired = usePartnerLocationRequired();
   const pending = useCart((state) => state.pending);
   const revalidating = useCart((state) => "revalidating" in state && state.revalidating === true);
   const hasLines = cart.lines.nodes.length > 0;
@@ -252,10 +258,10 @@ function CartFooter() {
             Estimated total
             {isPending ? <span aria-hidden="true"> (updating)</span> : null}
           </span>
-          <span
-            className={`text-on-surface text-base font-medium ${isPending ? "text-on-surface-secondary" : ""}`}
-          >
-            {formatPrice(cart.cost.totalAmount)}
+          <span className={`text-on-surface text-base font-medium ${isPending ? "text-on-surface-secondary" : ""}`}>
+            {locationRequired || cart.partnerCheckoutError === true
+              ? "Pending company verification"
+              : formatPrice(cart.cost.totalAmount)}
           </span>
         </div>
         <p className="text-on-surface-secondary text-xs">

@@ -12,7 +12,7 @@ Read-only Shopify Admin and storefront review on 2026-12-06. This document recor
 ## Catalog and account
 
 - Shopify Plus B2B Markets and the `40% Discount UPDATED`, `No Discount ...`, and `NEW Product 40% Discount Time Purchase` catalogs are active. Catalog assignments vary by company location; their presence alone does not prove an individual buyer's price.
-- The frontend has Customer Account API sign-in and order history. It does not select or display an active company location. A signed-in customer is not automatically an approved Brand Ambassador.
+- The frontend has Customer Account API sign-in, order history, and a company-location selector in the B2B development branch. It validates the customer's accessible locations before applying buyer context to catalog queries and cart identity. This path has not yet been tested with an approved B2B login; a signed-in customer is not automatically an approved Brand Ambassador.
 - Product, price, availability, cart, and checkout data come from the Partner Storefront API. The product page requests the catalog's custom dosage, MSRP, size, chamber, and gauge metafields. Shopify may return a field as `null` if its definition is not available to the Storefront API.
 - The `unauthenticated_read_product_inventory` scope is not enabled. The product page uses `availableForSale` for sold-out state and does not request or advertise exact remaining stock.
 - The Storefront API has the usual product and checkout scopes, but `unauthenticated_read_bundles` was not enabled at audit time. The storefront does not query bundle component details.

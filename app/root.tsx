@@ -59,7 +59,7 @@ export const middleware: Route.MiddlewareFunction[] = [
     );
     const requestContext = storefrontClient.requestContext;
     const customerAccount = await createRequestCustomerAccount(request, env, requestContext);
-    const isLogout = new URL(request.url).pathname === "/account/logout";
+    const isLogout = request.method === "POST" && new URL(request.url).pathname === "/account/logout";
     if (isLogout && customerAccount) {
       clearPartnerLocation(customerAccount.customerAccount);
     }
@@ -189,11 +189,14 @@ export default function App({ loaderData }: Route.ComponentProps) {
       <AnnouncementBar />
       <Header shopInfo={loaderData.shopInfo} />
       {loaderData.partnerBuyerStatus === "choose-location" ||
+      loaderData.partnerBuyerStatus === "not-partner" ||
       loaderData.partnerBuyerStatus === "unavailable" ? (
         <div className="border-border bg-surface-secondary border-b px-4 py-3 text-center text-sm">
           {loaderData.partnerBuyerStatus === "choose-location"
             ? "Choose a company location to see your partner prices and check out."
-            : "We couldn't verify your company access. Partner prices and checkout are temporarily unavailable."}{" "}
+            : loaderData.partnerBuyerStatus === "not-partner"
+              ? "This account has no assigned company location. Contact SNOGO for partner access."
+              : "We couldn't verify your company access. Partner prices and checkout are temporarily unavailable."}{" "}
           <a href="/account" className="snogo-text-link">Partner account</a>
         </div>
       ) : null}

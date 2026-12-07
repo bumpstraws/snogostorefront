@@ -4,6 +4,7 @@ import { publishCartViewed } from "~/components/AnalyticsTrackers";
 import { CartLineItem } from "~/components/CartDrawer";
 import { useCart } from "~/lib/cart";
 import { formatPrice } from "~/lib/money";
+import { usePartnerLocationRequired } from "~/lib/partner-ui";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
 import type { Route } from "./+types/cart";
@@ -14,6 +15,7 @@ export function meta({ matches }: Route.MetaArgs) {
 
 export default function CartRoute() {
   const cart = useCart((state) => state.data);
+  const locationRequired = usePartnerLocationRequired();
   const loading = useCart((state) => state.loading);
   const lines = cart.lines.nodes;
 
@@ -55,7 +57,9 @@ export default function CartRoute() {
             <div className="flex items-center justify-between">
               <span className="text-on-surface text-sm font-medium">Estimated total</span>
               <span className="text-on-surface text-base font-medium">
-                {formatPrice(cart.cost.totalAmount)}
+                {locationRequired || cart.partnerCheckoutError === true
+                  ? "Pending company verification"
+                  : formatPrice(cart.cost.totalAmount)}
               </span>
             </div>
             <p className="text-on-surface-secondary mt-3 text-xs">

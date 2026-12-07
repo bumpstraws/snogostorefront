@@ -107,7 +107,7 @@ export function createPartnerCartHandlers(base: typeof cartHandlers | ReturnType
         return { ...result, data: { ...result.data, cart: withoutCheckout(cart, true) } };
       }
     }
-    if (state.status === "choose-location" || state.status === "unavailable") {
+    if (state.status === "choose-location" || state.status === "not-partner" || state.status === "unavailable") {
       return { ...result, data: { ...result.data, cart: withoutCheckout(cart) } };
     }
     return result;
@@ -140,7 +140,7 @@ export function createPartnerCartHandlers(base: typeof cartHandlers | ReturnType
 
     if (state.status !== "ready") {
       if (result.type === "json" && cart && typeof cart === "object") {
-        if (state.status === "choose-location" || state.status === "unavailable") {
+        if (state.status === "choose-location" || state.status === "not-partner" || state.status === "unavailable") {
           return { ...result, data: { ...result.data, cart: withoutCheckout(cart) } };
         }
       }
