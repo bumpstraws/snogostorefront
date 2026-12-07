@@ -96,7 +96,7 @@ export default function AccountRoute({ loaderData }: Route.ComponentProps) {
       tabIndex={-1}
       className="max-w-page px-margin mx-auto w-full flex-1 py-12"
     >
-      <p className="type-overline text-accent mb-3">Approved Brand Ambassadors</p>
+      <p className="type-overline text-accent mb-3">SNOGO partners</p>
       <h1 className="type-display text-on-surface mb-8 font-bold uppercase">Partner account</h1>
       {loaderData.status === "unavailable" ? <Unavailable /> : null}
       {loaderData.status === "signed-out" ? <SignIn loginFailed={loaderData.loginFailed} /> : null}

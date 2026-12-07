@@ -72,7 +72,7 @@ const PRODUCT_QUERY = gql(
           width
           height
         }
-        images(first: 8) {
+        images(first: 12) {
           nodes {
             id
             url
@@ -90,6 +90,27 @@ const PRODUCT_QUERY = gql(
             amount
             currencyCode
           }
+        }
+        dosage: metafield(namespace: "custom", key: "dosage_amount") {
+          value
+        }
+        msrp: metafield(namespace: "custom", key: "msrp") {
+          value
+        }
+        length: metafield(namespace: "custom", key: "length") {
+          value
+        }
+        width: metafield(namespace: "custom", key: "width") {
+          value
+        }
+        scoopSize: metafield(namespace: "custom", key: "scoop_size") {
+          value
+        }
+        storageChamber: metafield(namespace: "custom", key: "storage_chamber") {
+          value
+        }
+        necklaceGauge: metafield(namespace: "custom", key: "necklace_gauge") {
+          value
         }
         options {
           name
@@ -128,18 +149,22 @@ const PRODUCT_QUERY = gql(
           ...ProductCard
         }
       }
+      productRecommendations(productHandle: $handle, intent: COMPLEMENTARY) {
+        ...ProductCard
+      }
     }
   `,
   [PRODUCT_VARIANT_FRAGMENT, PRODUCT_CARD_FRAGMENT],
 );
 
-export function meta({ matches }: Route.MetaArgs) {
+export function meta({ data, matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const title = data?.product.title ?? "Product";
   return [
-    { title: formatPageTitle("Product", shopName) },
+    { title: formatPageTitle(title, shopName) },
     {
       name: "description",
-      content: `Shop the ${shopName} product detail page.`,
+      content: data?.product.description || `Shop ${title} at ${shopName}.`,
     },
   ];
 }
@@ -152,17 +177,27 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
   const selectedOptions = getSelectedProductOptions({
     searchParams: new URL(request.url).searchParams,
   });
-  const { data } = await storefrontClient.graphql(PRODUCT_QUERY, {
+  const { data, errors } = await storefrontClient.graphql(PRODUCT_QUERY, {
     variables: { handle, selectedOptions },
   });
 
+  if (errors?.length) {
+    throw new Response("Product details are temporarily unavailable.", { status: 502 });
+  }
   if (!data?.product) throw new Response("Not Found", { status: 404 });
+
+  const complementaryProducts = (data.productRecommendations ?? [])
+    .filter((product) => product.handle !== data.product?.handle)
+    .slice(0, 4);
 
   return {
     product: data.product,
-    relatedProducts: data.products.nodes
-      .filter((product) => product.handle !== data.product?.handle)
-      .slice(0, 4),
+    relatedProducts: complementaryProducts.length
+      ? complementaryProducts
+      : data.products.nodes
+          .filter((product) => product.handle !== data.product?.handle)
+          .slice(0, 4),
+    relatedHeading: complementaryProducts.length ? "Pairs well with" : "More products",
   };
 }
 
@@ -225,7 +260,7 @@ function hasSwatchData(product: ProductData, optionName: string) {
   );
 }
 
-function ProductViewedTracker({ product }: { product: ProductData }) {
+function ProductViewedTracker({ product }: { product: ProductData }): null {
   useEffect(() => {
     const selectedVariant = product.selectedOrFirstAvailableVariant;
     window.Shopify?.analytics?.publish(AnalyticsEvent.PRODUCT_VIEWED, {
@@ -411,6 +446,31 @@ function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | 
         <span className="text-warning font-medium">Only {quantity} left in stock</span>
       </div>
     </div>
+  );
+}
+
+function ProductSpecifications({ product }: { product: ProductData }) {
+  const specifications = [
+    ["Dosage", product.dosage?.value],
+    ["MSRP", product.msrp?.value],
+    ["Length", product.length?.value],
+    ["Width", product.width?.value],
+    ["Scoop size", product.scoopSize?.value],
+    ["Storage chamber", product.storageChamber?.value],
+    ["Necklace gauge", product.necklaceGauge?.value],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+
+  if (!specifications.length) return null;
+
+  return (
+    <dl className="border-border grid grid-cols-2 gap-x-5 gap-y-3 border-t pt-5 text-sm">
+      {specifications.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-on-surface-secondary">{label}</dt>
+          <dd className="text-on-surface mt-1 font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -699,12 +759,7 @@ function ProductInfo({
       </div>
 
       <span className="sr-only" aria-live="polite" id="inventory-status" />
-
-      {product.description ? (
-        <div className="type-body-sm text-on-surface-secondary leading-relaxed">
-          {product.description}
-        </div>
-      ) : null}
+      <ProductSpecifications product={product} />
 
       <div data-product-form>
         <span className="sr-only" aria-live="polite" data-add-to-cart-status />
@@ -753,7 +808,13 @@ function ProductPageContent({ product }: { product: ProductData }) {
   );
 }
 
-function RelatedProducts({ products }: { products: RelatedProduct[] }) {
+function RelatedProducts({
+  products,
+  heading,
+}: {
+  products: RelatedProduct[];
+  heading: string;
+}) {
   if (products.length === 0) return null;
 
   return (
@@ -763,7 +824,7 @@ function RelatedProducts({ products }: { products: RelatedProduct[] }) {
           id="related-products-heading"
           className="type-heading-xl max-w-page px-margin mx-auto mb-8"
         >
-          More products
+          {heading}
         </h2>
         <div className="max-w-page px-margin mx-auto contain-paint">
           <ul
@@ -783,7 +844,7 @@ function RelatedProducts({ products }: { products: RelatedProduct[] }) {
 }
 
 export default function ProductRoute({ loaderData }: Route.ComponentProps) {
-  const { product, relatedProducts } = loaderData;
+  const { product, relatedProducts, relatedHeading } = loaderData;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -809,7 +870,7 @@ export default function ProductRoute({ loaderData }: Route.ComponentProps) {
       <ProductViewedTracker product={product} />
       <main className="flex-1" id="main-content" tabIndex={-1}>
         <ProductPageContent product={product} />
-        <RelatedProducts products={relatedProducts} />
+        <RelatedProducts products={relatedProducts} heading={relatedHeading} />
       </main>
     </ProductProvider>
   );

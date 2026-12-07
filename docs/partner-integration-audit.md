@@ -1,0 +1,37 @@
+# Partner Hydrogen integration audit
+
+Read-only Shopify Admin and storefront review on 2026-12-06. This document records what the Hydrogen frontend can rely on and what still needs a checkout test. Changes in this repository deploy only to the Hydrogen/Oxygen storefront.
+
+## Storefront scope
+
+- Oxygen Production is connected to `snogostraws-partners.myshopify.com` and the `main` branch. Preview deployments use other branches.
+- Oxygen Production URL: `https://snogo-storefront-9ae6c0a6d8e2794ea5f0.o2.myshopify.dev/`.
+- At audit time, Production URL privacy was **Private**. Changing it to Public lets anyone with the URL browse the storefront. It does not restrict access to a named reviewer list.
+- This work does not change Shopify Markets, catalogs, customer/company permissions, Online Store themes, installed apps, checkout functions, or store domains.
+
+## Catalog and account
+
+- Shopify Plus B2B Markets and the `40% Discount UPDATED`, `No Discount ...`, and `NEW Product 40% Discount Time Purchase` catalogs are active. Catalog assignments vary by company location; their presence alone does not prove an individual buyer's price.
+- The frontend has Customer Account API sign-in and order history. It does not select or display an active company location. A signed-in customer is not automatically an approved Brand Ambassador.
+- Product, price, availability, cart, and checkout data come from the Partner Storefront API. The product page requests the catalog's custom dosage, MSRP, size, chamber, and gauge metafields. Shopify may return a field as `null` if its definition is not available to the Storefront API.
+- The Storefront API has the usual product and checkout scopes, but `unauthenticated_read_bundles` was not enabled at audit time. The storefront does not query bundle component details.
+
+## Commerce integrations
+
+| Capability | Confirmed | Needs validation before claiming parity |
+| --- | --- | --- |
+| Shopify Bundles | App installed in Partner store. Parent products can use normal product/cart flow. | Bundle component presentation and checkout decomposition on an actual bundle. |
+| Simple Bundles & Kits | App installed. | Hydrogen option/configuration UI and component mapping; the Online Store widget is not automatically rendered here. |
+| Stack Discounts Pro | App installed. | Exact discounts on an authenticated B2B cart and checkout. Hydrogen does not calculate discounts itself. |
+| CartGuard | App installed, with two active Online Store extensions and one active Checkout Function named `BA Requirements`. | Confirm the checkout Function applies to Hydrogen carts and blocks/allows the manual's specific scenarios. Online Store extensions do not automatically render in Hydrogen. |
+| Partner engraving | `snogo-checkout-partner` by PixelSplash is installed with active `snogo-engraving` and `snogo-engraving-banner` checkout extensions. | Test input, cart/checkout persistence, order metadata, and the complete order lifecycle. The separate retail engraving app is not a drop-in Partner integration. |
+
+The technical operations manual defines the Brand Ambassador minimum as **more than $750** subtotal or **10 counted straws**; a GOGO counts as half a straw, and a single NEW item can qualify on its own. A live checkout Function exists, but the rule logic and pass/fail cases cannot be inferred from the install status. Shipping guidance differs between the operations and customer care manuals, so the frontend should not promise a specific threshold without a confirmed current policy.
+
+## Release checks
+
+1. Check a published product, variants, availability, all product media, and the visible custom metafields on Oxygen.
+2. Add a standard item and a bundle parent to the Hydrogen cart; inspect line items and totals in Shopify checkout. Stop before placing an order unless a controlled test order is authorized.
+3. With a permitted test company account, check the assigned catalog price, company context, discounts, and CartGuard below/above each manual threshold.
+4. Check the Partner engraving extension in checkout, including its required input and the resulting order data.
+5. Open the Oxygen URL in a signed-out browser after privacy is set to Public. This verifies anonymous storefront access, not company account or checkout eligibility.

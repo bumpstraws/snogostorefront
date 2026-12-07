@@ -13,6 +13,8 @@ Minimal React Router 7 / Hydrogen 2026-10 storefront for the SNOGO partner store
 
 Shopify remains authoritative for product publication, customer eligibility, assigned catalogs, pricing, discounts, order rules, availability, and checkout. This MVP does not reproduce CartGuard, theme app embeds, staff workflows, promotions, or a B2B company-location selector in the frontend.
 
+See [the Partner integration audit](docs/partner-integration-audit.md) for the confirmed Shopify app/catalog state and remaining checkout verification.
+
 ## Local development
 
 Requires Node.js 22.12+ or Node.js 24.

@@ -143,13 +143,13 @@ function PartnerAndHelp() {
     <section className="max-w-page px-margin mx-auto grid w-full py-16 md:grid-cols-2 md:py-24">
       <div className="bg-interactive text-interactive-text flex flex-col items-start justify-between p-8 md:min-h-96 md:p-12">
         <div>
-          <p className="type-overline mb-4">Approved Brand Ambassadors</p>
+          <p className="type-overline mb-4">For SNOGO partners</p>
           <h2 className="max-w-lg text-4xl font-bold tracking-tight uppercase md:text-5xl">
             Your partner account starts here.
           </h2>
           <p className="mt-5 max-w-lg text-base leading-relaxed">
-            Sign in to access your customer account and order history. Shopify applies account
-            eligibility, pricing, and checkout rules.
+            Sign in to view your account and order history. Approved company access and checkout
+            terms are managed in Shopify.
           </p>
         </div>
         <Link
