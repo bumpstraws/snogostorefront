@@ -38,6 +38,8 @@ On 2026-12-07, an authenticated staff view of the Oxygen Preview showed live Par
 
 The initial preview exposed a product query error caused by requesting `quantityAvailable` without the inventory-read scope. The query now uses `availableForSale`, and direct Storefront API checks for SNOGO and the Party Pack returned zero GraphQL errors. The collection page also exposed theme CSS as text in the Straws description; Hydrogen now shows a compact collection heading without that theme-authored description or its unrelated collection image.
 
+The final preview fixed a mobile overflow caused by a wide dimensions table in the Shopify product description. At a 390 px browser viewport, the product page fits the screen, a SNOGO variant adds to the cart, and the cart drawer shows the item, estimated total, and normal Partner checkout link. The direct Shop Pay button is absent. The preview and production builds and TypeScript check passed.
+
 ## Release checks
 
 1. Check a published product, variants, availability, all product media, and the visible custom metafields on Oxygen.
