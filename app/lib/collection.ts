@@ -3,6 +3,7 @@ import type { StorefrontClient } from "@shopify/hydrogen";
 import type { ProductFilter as StorefrontApiProductFilter } from "@shopify/hydrogen/storefront-api-types";
 
 import { PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
+import type { PartnerBuyer } from "~/lib/partner-buyer";
 
 export const COLLECTION_PAGE_SIZE = 9;
 
@@ -15,7 +16,8 @@ export const COLLECTION_QUERY = gql(
       $sortKey: ProductCollectionSortKeys
       $reverse: Boolean
       $filters: [ProductFilter!]
-    ) {
+      $buyer: BuyerInput
+    ) @inContext(buyer: $buyer) {
       shop {
         paymentSettings {
           currencyCode
@@ -73,10 +75,12 @@ export async function loadCollectionPage({
   storefrontClient,
   handle,
   request,
+  buyer,
 }: {
   storefrontClient: StorefrontClient;
   handle: string;
   request: Request;
+  buyer: PartnerBuyer | null;
 }) {
   const url = new URL(request.url);
   const browse = parseCollectionParams(url.searchParams);
@@ -90,9 +94,12 @@ export async function loadCollectionPage({
       browse.filters.length > 0 ? (browse.filters as StorefrontApiProductFilter[]) : undefined,
     sortKey: browse.sortKey,
     reverse: browse.reverse || undefined,
+    buyer,
   };
 
-  const { data } = await storefrontClient.graphql(COLLECTION_QUERY, { variables });
+  const { data } = await storefrontClient.graphql(COLLECTION_QUERY, {
+    variables,
+  });
 
   if (!data?.collection) throw new Response("Collection not found", { status: 404 });
 

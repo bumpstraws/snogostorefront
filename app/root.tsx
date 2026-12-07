@@ -19,11 +19,17 @@ import { Footer } from "~/components/Footer";
 import { Header } from "~/components/Header";
 import { SearchDrawer } from "~/components/SearchDrawer";
 import { CartProvider } from "~/lib/cart";
-import { cartHandlers, cartHandlersContext } from "~/lib/cart-handlers";
+import { cartHandlers, cartHandlersContext, createPartnerCartHandlers } from "~/lib/cart-handlers";
 import { createRequestCustomerAccount, customerAccountContext } from "~/lib/customer-account";
 import { envContext } from "~/lib/env";
-import { predictiveSearchHandlers } from "~/lib/predictive-search-handlers";
+import { createRequestPredictiveSearchHandlers } from "~/lib/predictive-search-handlers";
 import { loadRootLayout } from "~/lib/root-layout";
+import {
+  clearPartnerLocation,
+  loadPartnerBuyer,
+  partnerBuyerContext,
+  type PartnerBuyerState,
+} from "~/lib/partner-buyer";
 import { routeTemplates } from "~/lib/route-templates";
 import { createEphemeralSessionManager } from "~/lib/session";
 import { analyticsConsent, resolveShopIdentity, storefrontConfig } from "~/lib/shop";
@@ -53,7 +59,16 @@ export const middleware: Route.MiddlewareFunction[] = [
     );
     const requestContext = storefrontClient.requestContext;
     const customerAccount = await createRequestCustomerAccount(request, env, requestContext);
-    const requestCartHandlers = customerAccount?.cartHandlers ?? cartHandlers;
+    const isLogout = request.method === "POST" && new URL(request.url).pathname === "/account/logout";
+    if (isLogout && customerAccount) {
+      clearPartnerLocation(customerAccount.customerAccount);
+    }
+    const partnerBuyer: PartnerBuyerState = isLogout
+      ? { status: "anonymous", buyer: null, locations: [] }
+      : await loadPartnerBuyer(customerAccount?.customerAccount, request);
+    const baseCartHandlers = customerAccount?.cartHandlers ?? cartHandlers;
+    const requestCartHandlers = createPartnerCartHandlers(baseCartHandlers, partnerBuyer);
+    const requestPredictiveSearchHandlers = createRequestPredictiveSearchHandlers(partnerBuyer);
     const sessionManager =
       customerAccount?.customerAccount.sessionManager ?? createEphemeralSessionManager(request);
 
@@ -64,15 +79,25 @@ export const middleware: Route.MiddlewareFunction[] = [
       storefrontClient,
       routeTemplates,
       handlers: customerAccount
-        ? [requestCartHandlers, predictiveSearchHandlers, customerAccount.handlers]
-        : [requestCartHandlers, predictiveSearchHandlers],
+        ? [requestCartHandlers, requestPredictiveSearchHandlers, customerAccount.handlers]
+        : [requestCartHandlers, requestPredictiveSearchHandlers],
     });
 
-    if (shopifyRoute) return shopifyRoute;
+    if (shopifyRoute) {
+      const response = await shopifyRoute;
+      const sessionHeaders = new Headers((await sessionManager.commit?.()) ?? undefined);
+      sessionHeaders.forEach((value, name) => response.headers.append(name, value));
+      if (isLogout) {
+        response.headers.append("set-cookie", "cart=; Path=/; SameSite=Lax; Max-Age=0");
+      }
+      requestContext.applyResponseHeaders(response.headers);
+      return response;
+    }
 
     context.set(storefrontClientContext, storefrontClient);
     context.set(storefrontRequestContext, requestContext);
     context.set(customerAccountContext, customerAccount?.customerAccount ?? null);
+    context.set(partnerBuyerContext, partnerBuyer);
     context.set(cartHandlersContext, requestCartHandlers);
 
     const response = await next();
@@ -98,18 +123,22 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   const storefrontClient = context.get(storefrontClientContext);
   const requestContext = context.get(storefrontRequestContext);
   const requestCartHandlers = context.get(cartHandlersContext);
+  const partnerBuyer = context.get(partnerBuyerContext);
   const sessionManager =
     context.get(customerAccountContext)?.sessionManager ?? createEphemeralSessionManager(request);
   const [cartResult, layout] = await Promise.all([
     requestCartHandlers.get({ storefrontClient, request, requestContext, sessionManager }),
-    loadRootLayout(storefrontClient),
+    loadRootLayout(storefrontClient, partnerBuyer.buyer),
   ]);
+  if (cartResult.type !== "json") throw new Error("Cart unavailable.");
 
   return {
     cartData: cartResult.data,
     shopInfo: layout.shopInfo,
     shopIdentity: resolveShopIdentity(env, layout.shopId),
     currency: layout.currency,
+    partnerBuyerStatus: partnerBuyer.status,
+    partnerLocationName: partnerBuyer.status === "ready" ? partnerBuyer.selectedLocation.name : null,
   };
 }
 
@@ -159,6 +188,18 @@ export default function App({ loaderData }: Route.ComponentProps) {
       <CartAnalyticsTracker />
       <AnnouncementBar />
       <Header shopInfo={loaderData.shopInfo} />
+      {loaderData.partnerBuyerStatus === "choose-location" ||
+      loaderData.partnerBuyerStatus === "not-partner" ||
+      loaderData.partnerBuyerStatus === "unavailable" ? (
+        <div className="border-border bg-surface-secondary border-b px-4 py-3 text-center text-sm">
+          {loaderData.partnerBuyerStatus === "choose-location"
+            ? "Choose a company location to see your partner prices and check out."
+            : loaderData.partnerBuyerStatus === "not-partner"
+              ? "This account has no assigned company location. Contact SNOGO for partner access."
+              : "We couldn't verify your company access. Partner prices and checkout are temporarily unavailable."}{" "}
+          <a href="/account" className="snogo-text-link">Partner account</a>
+        </div>
+      ) : null}
       <Outlet />
       <Footer shopInfo={loaderData.shopInfo} />
       <CartDrawer />

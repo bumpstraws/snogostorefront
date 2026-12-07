@@ -11,6 +11,7 @@ import { Link, useNavigate } from "react-router";
 
 import { SEARCH_DRAWER_ID, closeSearchDrawer } from "~/lib/cart-drawer";
 import { formatPrice } from "~/lib/money";
+import { usePartnerLocationRequired } from "~/lib/partner-ui";
 import { describeSuggestions } from "~/lib/predictive-search";
 import { routeTemplates } from "~/lib/route-templates";
 
@@ -174,6 +175,7 @@ function SuggestionList({ products, term, stale = false }: SuggestionListProps) 
 }
 
 function SuggestionLink({ product, term }: { product: PredictiveSearchProductItem; term: string }) {
+  const locationRequired = usePartnerLocationRequired();
   const variant = product.selectedOrFirstAvailableVariant;
   const image = variant?.image ?? null;
 
@@ -199,7 +201,7 @@ function SuggestionLink({ product, term }: { product: PredictiveSearchProductIte
         <span className="type-body-sm text-on-surface line-clamp-2 font-medium">
           {product.title}
         </span>
-        {variant !== null ? (
+        {!locationRequired && variant !== null ? (
           <span className="text-on-surface-secondary text-sm">{formatPrice(variant.price)}</span>
         ) : null}
       </span>

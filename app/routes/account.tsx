@@ -1,8 +1,9 @@
 import { gql } from "@shopify/hydrogen/customer-account";
-import { Link, useNavigation } from "react-router";
+import { Link, redirect, useNavigation } from "react-router";
 
 import { customerAccountContext } from "~/lib/customer-account";
 import { formatPrice } from "~/lib/money";
+import { partnerBuyerContext, savePartnerLocation } from "~/lib/partner-buyer";
 
 import type { Route } from "./+types/account";
 
@@ -80,13 +81,38 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     if (errors || !data.customer) {
       return { status: "error", message: errors?.[0]?.message ?? "Customer not found." } as const;
     }
-    return { status: "signed-in", customer: data.customer } as const;
+    const partner = context.get(partnerBuyerContext);
+    const location = {
+      status: partner.status,
+      options: partner.locations,
+      selectedId: partner.status === "ready" ? partner.selectedLocation.id : null,
+    };
+    return { status: "signed-in", customer: data.customer, location } as const;
   } catch {
     return {
       status: "error",
       message: "We couldn't load your account. Try again later.",
     } as const;
   }
+}
+
+export async function action({ context, request }: Route.ActionArgs) {
+  if (request.method !== "POST") throw new Response("Method Not Allowed", { status: 405 });
+  if (request.headers.get("origin") !== new URL(request.url).origin) {
+    throw new Response("Forbidden", { status: 403 });
+  }
+  const customerAccount = context.get(customerAccountContext);
+  const partner = context.get(partnerBuyerContext);
+  if (!customerAccount || (partner.status !== "ready" && partner.status !== "choose-location")) {
+    throw new Response("Company location unavailable", { status: 403 });
+  }
+  const form = await request.formData();
+  const locationId = form.get("companyLocationId");
+  if (typeof locationId !== "string" || !partner.locations.some((item) => item.id === locationId)) {
+    throw new Response("Invalid company location", { status: 400 });
+  }
+  savePartnerLocation(customerAccount, partner.customerId, locationId);
+  return redirect("/account?location=updated");
 }
 
 export default function AccountRoute({ loaderData }: Route.ComponentProps) {
@@ -108,7 +134,9 @@ export default function AccountRoute({ loaderData }: Route.ComponentProps) {
           <LogoutForm />
         </>
       ) : null}
-      {loaderData.status === "signed-in" ? <Customer customer={loaderData.customer} /> : null}
+      {loaderData.status === "signed-in" ? (
+        <Customer customer={loaderData.customer} location={loaderData.location} />
+      ) : null}
     </main>
   );
 }
@@ -173,8 +201,9 @@ function LogoutForm() {
 }
 
 type Customer = Extract<Route.ComponentProps["loaderData"], { status: "signed-in" }>["customer"];
+type Location = Extract<Route.ComponentProps["loaderData"], { status: "signed-in" }>["location"];
 
-function Customer({ customer }: { customer: Customer }) {
+function Customer({ customer, location }: { customer: Customer; location: Location }) {
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ");
 
   return (
@@ -186,10 +215,46 @@ function Customer({ customer }: { customer: Customer }) {
         {customer.emailAddress?.emailAddress ? (
           <p className="text-on-surface-secondary">{customer.emailAddress.emailAddress}</p>
         ) : null}
+        <CompanyLocation location={location} />
         <LogoutForm />
       </section>
       <Orders orders={customer.orders} />
     </div>
+  );
+}
+
+function CompanyLocation({ location }: { location: Location }) {
+  if (location.status === "not-partner") {
+    return <p className="text-on-surface-secondary mt-5 text-sm">This account has no assigned company location. Contact SNOGO for partner access.</p>;
+  }
+  if (location.status === "unavailable") {
+    return <p role="alert" className="text-critical mt-5 text-sm">We couldn't verify your company locations. Partner pricing and checkout are unavailable until this is resolved.</p>;
+  }
+  if (location.status !== "ready" && location.status !== "choose-location") return null;
+  if (location.options.length === 1) {
+    return <p className="text-on-surface-secondary mt-5 text-sm">Company location: {location.options[0].name}</p>;
+  }
+  return (
+    <form method="post" className="mt-6 grid gap-3">
+      <label htmlFor="company-location" className="text-on-surface text-sm font-medium">
+        Shop for company location
+      </label>
+      <select
+        id="company-location"
+        name="companyLocationId"
+        defaultValue={location.selectedId ?? ""}
+        required
+        className="border-border bg-surface min-h-11 rounded border px-3"
+      >
+        <option value="" disabled>Select a location</option>
+        {location.options.map((item) => (
+          <option key={item.id} value={item.id}>{item.companyName} · {item.name}</option>
+        ))}
+      </select>
+      <button type="submit" className={`button-primary cursor-pointer ${buttonClass}`}>
+        Use this location
+      </button>
+    </form>
   );
 }
 

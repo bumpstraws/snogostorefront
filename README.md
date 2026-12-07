@@ -6,12 +6,12 @@ Minimal React Router 7 / Hydrogen 2026-10 storefront for the SNOGO partner store
 
 - Branded home page with live best-selling products and core collections.
 - Product, collection, search, cart, and checkout paths from the official Hydrogen template.
-- Shopify Customer Account sign-in and order history.
-- Production cart/customer identity synchronization after Customer Account authorization.
+- Shopify Customer Account sign-in, order history, and company location selection for approved B2B buyers.
+- Buyer-context catalog prices and cart identity for a verified company location.
 - Public Getting Started, FAQ, contact, and policy links.
 - Responsive navigation, accessible dialogs, analytics, and Shopify privacy consent.
 
-Shopify remains authoritative for product publication, customer eligibility, assigned catalogs, pricing, discounts, order rules, availability, and checkout. This MVP does not reproduce CartGuard, theme app embeds, staff workflows, promotions, or a B2B company-location selector in the frontend.
+Shopify remains authoritative for product publication, customer eligibility, assigned catalogs, pricing, discounts, order rules, availability, and checkout. This MVP does not reproduce CartGuard, theme app embeds, staff workflows, or promotions in the frontend. Assigned B2B prices and checkout rules require an approved buyer account for end-to-end verification.
 
 See [the Partner integration audit](docs/partner-integration-audit.md) for the confirmed Shopify app/catalog state and remaining checkout verification.
 

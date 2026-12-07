@@ -18,6 +18,7 @@ import {
 } from "~/components/CollectionBrowse";
 import { ProductCard } from "~/components/ProductCard";
 import { loadSearchPage, type SearchPageData } from "~/lib/search";
+import { partnerBuyerContext } from "~/lib/partner-buyer";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
@@ -36,7 +37,11 @@ export function meta({ matches }: Route.MetaArgs) {
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const storefrontClient = context.get(storefrontClientContext);
-  return loadSearchPage({ storefrontClient, request });
+  return loadSearchPage({
+    storefrontClient,
+    request,
+    buyer: context.get(partnerBuyerContext).buyer,
+  });
 }
 
 type PerformedSearchData = Extract<SearchPageData, { performed: true }>;

@@ -14,6 +14,7 @@ import {
 } from "~/components/CollectionBrowse";
 import { ProductCard } from "~/components/ProductCard";
 import { loadCollectionPage } from "~/lib/collection";
+import { partnerBuyerContext } from "~/lib/partner-buyer";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
@@ -36,7 +37,12 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const storefrontClient = context.get(storefrontClientContext);
-  return loadCollectionPage({ storefrontClient, handle, request });
+  return loadCollectionPage({
+    storefrontClient,
+    handle,
+    request,
+    buyer: context.get(partnerBuyerContext).buyer,
+  });
 }
 
 type CollectionData = Route.ComponentProps["loaderData"]["collection"];
