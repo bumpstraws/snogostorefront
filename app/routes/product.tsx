@@ -24,7 +24,6 @@ const PRODUCT_VARIANT_FRAGMENT = gql(`
     id
     title
     availableForSale
-    quantityAvailable
     selectedOptions {
       name
       value
@@ -419,42 +418,51 @@ function PriceBlock({
 
 function InventoryHint({ selectedVariant }: { selectedVariant: ProductVariant | null }) {
   if (!selectedVariant) return null;
-  if (!selectedVariant.availableForSale) {
-    return (
-      <div className="mt-3">
-        <div className="flex items-center gap-2 text-sm" data-product-inventory>
-          <span
-            className="bg-critical inline-block h-2 w-2 shrink-0 rounded-full"
-            aria-hidden="true"
-          />
-          <span className="text-critical font-medium">Out of stock</span>
-        </div>
-      </div>
-    );
-  }
-
-  const quantity = selectedVariant.quantityAvailable;
-  if (quantity == null || quantity > 5) return null;
+  if (selectedVariant.availableForSale) return null;
 
   return (
     <div className="mt-3">
       <div className="flex items-center gap-2 text-sm" data-product-inventory>
-        <span
-          className="bg-warning inline-block h-2 w-2 shrink-0 rounded-full"
-          aria-hidden="true"
-        />
-        <span className="text-warning font-medium">Only {quantity} left in stock</span>
+        <span className="bg-critical inline-block h-2 w-2 shrink-0 rounded-full" aria-hidden="true" />
+        <span className="text-critical font-medium">Out of stock</span>
       </div>
     </div>
   );
+}
+
+function formatMeasurement(value?: string) {
+  if (!value) return undefined;
+  try {
+    const measurement: unknown = JSON.parse(value);
+    if (
+      measurement &&
+      typeof measurement === "object" &&
+      "value" in measurement &&
+      (typeof measurement.value === "number" || typeof measurement.value === "string") &&
+      "unit" in measurement &&
+      typeof measurement.unit === "string"
+    ) {
+      const units: Record<string, string> = {
+        MILLIMETERS: "mm",
+        CENTIMETERS: "cm",
+        METERS: "m",
+        INCHES: "in",
+        FEET: "ft",
+      };
+      return `${measurement.value} ${units[measurement.unit] ?? measurement.unit.toLowerCase()}`;
+    }
+  } catch {
+    // Text metafields are already display-ready.
+  }
+  return value;
 }
 
 function ProductSpecifications({ product }: { product: ProductData }) {
   const specifications = [
     ["Dosage", product.dosage?.value],
     ["MSRP", product.msrp?.value],
-    ["Length", product.length?.value],
-    ["Width", product.width?.value],
+    ["Length", formatMeasurement(product.length?.value)],
+    ["Width", formatMeasurement(product.width?.value)],
     ["Scoop size", product.scoopSize?.value],
     ["Storage chamber", product.storageChamber?.value],
     ["Necklace gauge", product.necklaceGauge?.value],
