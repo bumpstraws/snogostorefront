@@ -47,6 +47,11 @@ export default function CartRoute() {
             ))}
           </ul>
           <aside className="border-border h-fit rounded border p-4" aria-label="Cart summary">
+            {cart.partnerCheckoutError === true ? (
+              <p role="alert" className="text-critical mb-4 text-sm">
+                We couldn&apos;t apply your company location to this cart. Please refresh and try again.
+              </p>
+            ) : null}
             <div className="flex items-center justify-between">
               <span className="text-on-surface text-sm font-medium">Estimated total</span>
               <span className="text-on-surface text-base font-medium">

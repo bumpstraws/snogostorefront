@@ -9,6 +9,7 @@ import {
 import { HomeHero } from "~/components/HomeHero";
 import { ProductCard, PRODUCT_CARD_FRAGMENT, type ProductCardData } from "~/components/ProductCard";
 import { selectHomeHero } from "~/lib/home-hero";
+import { partnerBuyerContext } from "~/lib/partner-buyer";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
@@ -16,7 +17,7 @@ import type { Route } from "./+types/home";
 
 const HOME_QUERY = gql(
   `
-    query Home {
+    query Home($buyer: BuyerInput) @inContext(buyer: $buyer) {
       products(first: 4, sortKey: BEST_SELLING) {
         nodes {
           ...ProductCard
@@ -63,7 +64,10 @@ export function meta({ matches }: Route.MetaArgs) {
 
 export async function loader({ context }: Route.LoaderArgs) {
   const storefrontClient = context.get(storefrontClientContext);
-  const { data } = await storefrontClient.graphql(HOME_QUERY);
+  const buyer = context.get(partnerBuyerContext).buyer;
+  const { data } = await storefrontClient.graphql(HOME_QUERY, {
+    variables: { buyer },
+  });
   const featuredProducts: ProductCardData[] = data?.products.nodes ?? [];
   const featuredCollections = [data?.straws, data?.accessories, data?.bundles].filter(
     (collection): collection is CollectionCardData => Boolean(collection),

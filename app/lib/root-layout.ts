@@ -1,10 +1,11 @@
 import { gql, type StorefrontApi, type StorefrontClient } from "@shopify/hydrogen";
 
 import { normalizeStorefrontShop, type StorefrontShop } from "~/lib/storefront-shop";
+import type { PartnerBuyer } from "~/lib/partner-buyer";
 
 export const ROOT_LAYOUT_QUERY = gql(`
-  query RootLayout($country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
+  query RootLayout($country: CountryCode, $language: LanguageCode, $buyer: BuyerInput)
+  @inContext(country: $country, language: $language, buyer: $buyer) {
     shop {
       id
       name
@@ -47,8 +48,11 @@ type RootLayoutLoaderData = {
 
 export async function loadRootLayout(
   storefrontClient: Pick<StorefrontClient, "graphql">,
+  buyer: PartnerBuyer | null,
 ): Promise<RootLayoutLoaderData> {
-  const layoutResult = await storefrontClient.graphql(ROOT_LAYOUT_QUERY);
+  const layoutResult = await storefrontClient.graphql(ROOT_LAYOUT_QUERY, {
+    variables: { buyer },
+  });
 
   if (layoutResult.errors) {
     console.error(

@@ -2,6 +2,7 @@ import { gql, type StorefrontApi } from "@shopify/hydrogen";
 import { Link } from "react-router";
 
 import { compareMoney, formatPrice } from "~/lib/money";
+import { usePartnerLocationRequired } from "~/lib/partner-ui";
 
 export const PRODUCT_CARD_FRAGMENT = gql(`
   fragment ProductCard on Product {
@@ -51,6 +52,7 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
+  const locationRequired = usePartnerLocationRequired();
   const primaryImage = product.featuredImage ?? product.images.nodes[0] ?? null;
   const hoverImage = product.images.nodes[1] ?? null;
   const price = product.priceRange.minVariantPrice;
@@ -104,7 +106,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             {product.title}
           </Link>
         </h3>
-        <div className="inline-flex flex-wrap items-baseline gap-2 text-sm">
+        {locationRequired ? (
+          <p className="text-on-surface-secondary text-sm">Select a company location for pricing</p>
+        ) : <div className="inline-flex flex-wrap items-baseline gap-2 text-sm">
           {onSale ? (
             <>
               <span className="text-sale font-medium">
@@ -122,7 +126,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               {formatPrice(price)}
             </span>
           )}
-        </div>
+        </div>}
         <span className="border-border group-hover:border-accent group-hover:text-accent mt-3 inline-flex min-h-10 items-center justify-center border px-3 text-xs font-bold tracking-[0.08em] uppercase motion-safe:transition-colors">
           View product
         </span>

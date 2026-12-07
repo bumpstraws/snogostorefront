@@ -242,6 +242,11 @@ function CartFooter() {
   return (
     <div className="border-border shrink-0 border-t p-4">
       <div className="flex flex-col gap-3">
+        {cart.partnerCheckoutError === true ? (
+          <p role="alert" className="text-critical text-sm">
+            We couldn&apos;t apply your company location to this cart. Please refresh and try again.
+          </p>
+        ) : null}
         <div className="flex items-center justify-between" aria-busy={isPending}>
           <span className="text-on-surface text-sm font-medium">
             Estimated total

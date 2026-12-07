@@ -13,6 +13,8 @@ import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import { formatPrice, salePercent } from "~/lib/money";
 import { ProductProvider, useProductForm } from "~/lib/product";
+import { usePartnerLocationRequired } from "~/lib/partner-ui";
+import { partnerBuyerContext } from "~/lib/partner-buyer";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
 
@@ -52,7 +54,8 @@ const PRODUCT_VARIANT_FRAGMENT = gql(`
 
 const PRODUCT_QUERY = gql(
   `
-    query ProductPage($handle: String!, $selectedOptions: [SelectedOptionInput!]!) {
+    query ProductPage($handle: String!, $selectedOptions: [SelectedOptionInput!]!, $buyer: BuyerInput)
+    @inContext(buyer: $buyer) {
       product(handle: $handle) {
         id
         handle
@@ -172,11 +175,12 @@ export async function loader({ context, params, request }: Route.LoaderArgs) {
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const storefrontClient = context.get(storefrontClientContext);
+  const buyer = context.get(partnerBuyerContext).buyer;
   const selectedOptions = getSelectedProductOptions({
     searchParams: new URL(request.url).searchParams,
   });
   const { data, errors } = await storefrontClient.graphql(PRODUCT_QUERY, {
-    variables: { handle, selectedOptions },
+    variables: { handle, selectedOptions, buyer },
   });
 
   if (errors?.length) {
@@ -383,6 +387,10 @@ function PriceBlock({
   product: ProductData;
   selectedVariant: ProductVariant | null;
 }) {
+  const locationRequired = usePartnerLocationRequired();
+  if (locationRequired) {
+    return <p className="text-on-surface-secondary mt-4 text-sm">Select a company location in your partner account to see pricing.</p>;
+  }
   const price = selectedVariant?.price ?? product.priceRange.minVariantPrice;
   const compareAt = selectedVariant?.compareAtPrice;
   const percent = salePercent(price, compareAt);
@@ -691,8 +699,9 @@ function AddToCart({
   selectedVariant: ProductVariant | null;
 }) {
   const { options, register, formProps, errors, pending } = useProductForm();
+  const locationRequired = usePartnerLocationRequired();
   const addable = canAddToCart(product, options);
-  const buttonText = addable ? "Add to cart" : selectedVariant ? "Sold out" : "Select options";
+  const buttonText = locationRequired ? "Choose a company location" : addable ? "Add to cart" : selectedVariant ? "Sold out" : "Select options";
 
   return (
     <>
@@ -704,7 +713,7 @@ function AddToCart({
         <button
           {...register("addToCart", {})}
           className="rounded-button button-primary focus-visible:outline-accent inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
-          disabled={!addable || pending}
+          disabled={locationRequired || !addable || pending}
           data-testid="add-to-cart"
         >
           {buttonText}

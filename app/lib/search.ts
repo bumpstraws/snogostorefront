@@ -3,6 +3,7 @@ import type { StorefrontClient } from "@shopify/hydrogen";
 import type { ProductFilter as StorefrontApiProductFilter } from "@shopify/hydrogen/storefront-api-types";
 
 import { PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
+import type { PartnerBuyer } from "~/lib/partner-buyer";
 
 export const SEARCH_PAGE_SIZE = 9;
 
@@ -15,7 +16,8 @@ export const SEARCH_QUERY = gql(
       $sortKey: SearchSortKeys
       $reverse: Boolean
       $productFilters: [ProductFilter!]
-    ) {
+      $buyer: BuyerInput
+    ) @inContext(buyer: $buyer) {
       shop {
         paymentSettings {
           currencyCode
@@ -105,9 +107,11 @@ export type SearchPageData = SearchPageEmptyData | SearchPagePerformedData;
 export async function loadSearchPage({
   storefrontClient,
   request,
+  buyer,
 }: {
   storefrontClient: StorefrontClient;
   request: Request;
+  buyer: PartnerBuyer | null;
 }): Promise<SearchPageData> {
   const url = new URL(request.url);
   const searchTerm = (url.searchParams.get("q") ?? "").trim();
@@ -138,9 +142,12 @@ export async function loadSearchPage({
       browse.filters.length > 0 ? (browse.filters as StorefrontApiProductFilter[]) : undefined,
     sortKey,
     reverse: sortKey === "PRICE" ? browse.reverse || undefined : undefined,
+    buyer,
   };
 
-  const { data } = await storefrontClient.graphql(SEARCH_QUERY, { variables });
+  const { data } = await storefrontClient.graphql(SEARCH_QUERY, {
+    variables,
+  });
 
   if (!data?.search) throw new Response("Search unavailable", { status: 502 });
 
