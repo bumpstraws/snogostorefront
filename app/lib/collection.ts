@@ -25,13 +25,6 @@ export const COLLECTION_QUERY = gql(
         id
         handle
         title
-        description
-        image {
-          url
-          altText
-          width
-          height
-        }
         products(
           first: $first
           after: $after

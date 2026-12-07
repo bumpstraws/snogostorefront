@@ -21,13 +21,20 @@ Read-only Shopify Admin and storefront review on 2026-12-06. This document recor
 
 | Capability | Confirmed | Needs validation before claiming parity |
 | --- | --- | --- |
-| Shopify Bundles | App installed in Partner store. Parent products can use normal product/cart flow. | Bundle component presentation and checkout decomposition on an actual bundle. |
+| Bundle parent products | A Party Pack's two variant options changed its price and the selected parent variant was added to the Hydrogen cart. | Component presentation and checkout decomposition after buyer sign-in. |
+| Shopify Bundles | App installed in Partner store. | Which of the tested products, if any, use its bundle transform. |
 | Simple Bundles & Kits | App installed. | Hydrogen option/configuration UI and component mapping; the Online Store widget is not automatically rendered here. |
 | Stack Discounts Pro | App installed. | Exact discounts on an authenticated B2B cart and checkout. Hydrogen does not calculate discounts itself. |
 | CartGuard | App installed, with two active Online Store extensions and one active Checkout Function named `BA Requirements`. | Confirm the checkout Function applies to Hydrogen carts and blocks/allows the manual's specific scenarios. Online Store extensions do not automatically render in Hydrogen. |
-| Partner engraving | `snogo-checkout-partner` by PixelSplash is installed with active `snogo-engraving` and `snogo-engraving-banner` checkout extensions. | Test input, cart/checkout persistence, order metadata, and the complete order lifecycle. The separate retail engraving app is not a drop-in Partner integration. |
+| Partner engraving | `snogo-checkout-partner` by PixelSplash is installed with active `snogo-engraving` and `snogo-engraving-banner` checkout extensions. The `Custom Engraved` product and its variants render on Hydrogen, but there is no engraving input before checkout. | Test input, cart/checkout persistence, order metadata, and the complete order lifecycle. The separate retail engraving app is not a drop-in Partner integration. |
 
 The technical operations manual defines the Brand Ambassador minimum as **more than $750** subtotal or **10 counted straws**; a GOGO counts as half a straw, and a single NEW item can qualify on its own. A live checkout Function exists, but the rule logic and pass/fail cases cannot be inferred from the install status. Shipping guidance differs between the operations and customer care manuals, so the frontend should not promise a specific threshold without a confirmed current policy.
+
+## Preview evidence
+
+On 2026-12-07, an authenticated staff view of the Oxygen Preview showed live Partner products, custom specifications, complementary recommendations, selected variant prices, and successful cart additions for a SNOGO straw and a Party Pack bundle. An anonymous checkout attempt redirected to Partner customer sign-in. No buyer credentials were entered and no order was placed. These observations do not verify company-specific catalog pricing, discounts, engraving input, or the checkout Function's threshold cases.
+
+The initial preview exposed a product query error caused by requesting `quantityAvailable` without the inventory-read scope. The query now uses `availableForSale`, and direct Storefront API checks for SNOGO and the Party Pack returned zero GraphQL errors. The collection page also exposed theme CSS as text in the Straws description; Hydrogen now shows a compact collection heading without that theme-authored description or its unrelated collection image.
 
 ## Release checks
 

@@ -19,13 +19,14 @@ import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop
 
 import type { Route } from "./+types/collection";
 
-export function meta({ matches }: Route.MetaArgs) {
+export function meta({ data, matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const title = data?.collection.title ?? "Collection";
   return [
-    { title: formatPageTitle("Collection", shopName) },
+    { title: formatPageTitle(title, shopName) },
     {
       name: "description",
-      content: `Shop the ${shopName} collection page.`,
+      content: `Explore ${title} in the ${shopName} catalog.`,
     },
   ];
 }
@@ -104,31 +105,7 @@ function Breadcrumb({ collection }: { collection: CollectionData }) {
 
 function CollectionHeader({ collection }: { collection: CollectionData }) {
   return (
-    <div className="mb-8">
-      <div className="grid gap-6 md:grid-cols-[1fr_16rem] md:items-start">
-        <div>
-          <h1 className="type-display text-on-surface mb-2">{collection.title}</h1>
-          {collection.description ? (
-            <div className="richtext text-on-surface-secondary type-body-sm max-w-2xl">
-              <p>{collection.description}</p>
-            </div>
-          ) : null}
-        </div>
-        {collection.image ? (
-          <div className="bg-surface-secondary aspect-landscape rounded-card overflow-hidden">
-            <img
-              src={collection.image.url}
-              alt={collection.image.altText ?? collection.title}
-              width={collection.image.width ?? undefined}
-              height={collection.image.height ?? undefined}
-              className="h-full w-full object-cover"
-              loading="eager"
-              fetchPriority="high"
-            />
-          </div>
-        ) : null}
-      </div>
-    </div>
+    <h1 className="type-display text-on-surface mb-8">{collection.title}</h1>
   );
 }
 
