@@ -30,6 +30,8 @@ Read-only Shopify Admin and storefront review on 2026-12-06. This document recor
 
 The technical operations manual defines the Brand Ambassador minimum as **more than $750** subtotal or **10 counted straws**; a GOGO counts as half a straw, and a single NEW item can qualify on its own. A live checkout Function exists, but the rule logic and pass/fail cases cannot be inferred from the install status. Shipping guidance differs between the operations and customer care manuals, so the frontend should not promise a specific threshold without a confirmed current policy.
 
+Hydrogen uses the normal cart and Partner checkout link. Direct Shop Pay buttons are held back because the Partner engraving checkout extension has not been verified in Shop Pay. Shopify's validation Function should also run in accelerated checkout, but a checkout UI extension renders in Shop Pay only when its own **Include app in Shop Pay** setting is enabled.
+
 ## Preview evidence
 
 On 2026-12-07, an authenticated staff view of the Oxygen Preview showed live Partner products, custom specifications, complementary recommendations, selected variant prices, and successful cart additions for a SNOGO straw and a Party Pack bundle. An anonymous checkout attempt redirected to Partner customer sign-in. No buyer credentials were entered and no order was placed. These observations do not verify company-specific catalog pricing, discounts, engraving input, or the checkout Function's threshold cases.

@@ -6,7 +6,6 @@ import {
   gql,
   type SelectedOption,
 } from "@shopify/hydrogen";
-import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
@@ -711,16 +710,6 @@ function AddToCart({
           {buttonText}
         </button>
       </form>
-      {selectedVariant ? (
-        <div className="mt-3">
-          <ShopPayButton
-            variants={[{ id: selectedVariant.id, quantity }]}
-            disabled={!addable || pending}
-            width="100%"
-            borderRadius="8px"
-          />
-        </div>
-      ) : null}
       {[...errors.userErrors, ...errors.warnings, ...errors.networkErrors].length ? (
         <div className="mt-3 grid gap-1 text-sm" role="alert">
           {errors.userErrors.map((error) => (
@@ -791,7 +780,7 @@ function ProductInfo({
             <img src="/icons/icon-chevron-down.svg" alt="" className="size-4" />
           </span>
         </summary>
-        <div className="richtext text-on-surface-secondary px-1 pb-4 text-sm">
+        <div className="richtext text-on-surface-secondary min-w-0 overflow-x-auto px-1 pb-4 text-sm">
           {product.descriptionHtml ? (
             <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
           ) : (

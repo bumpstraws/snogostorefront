@@ -48,12 +48,6 @@
   --color-button-secondary-text: var(--color-on-surface);
   --color-button-outline-border: var(--color-interactive);
   --color-button-outline-text: var(--color-interactive);
-  /* Shop Pay brand button — mirrors the fixed branding of Hydrogen's
-     ShopPayButton rendered in the live app, so the reference shows the
-     same purple accelerated-checkout action. */
-  --color-button-shop-pay: #5433eb;
-  --color-button-shop-pay-text: #ffffff;
-
   /* Commerce */
   --color-sale: #ff7a7a;
   --color-compare: var(--color-on-surface-secondary);
@@ -212,8 +206,7 @@
     .button-secondary,
     .button-outline,
     .button-ghost,
-    .button-surface,
-    .button-shop-pay
+    .button-surface
   ) {
     padding: var(--button-padding-y, 0.375rem) var(--button-padding-x, 0.75rem);
     font-size: var(--button-font-size, 0.875rem);
@@ -465,10 +458,6 @@
     color: var(--color-button-outline-text);
     border: 2px solid var(--color-button-outline-border);
   }
-  .button-shop-pay {
-    background: var(--color-button-shop-pay);
-    color: var(--color-button-shop-pay-text);
-  }
   .button-ghost,
   .button-icon {
     background: transparent;
@@ -494,9 +483,6 @@
     .button-secondary:hover {
       background: color-mix(in oklab, var(--color-button-secondary) 90%, black);
     }
-    .button-shop-pay:hover {
-      background: color-mix(in oklab, var(--color-button-shop-pay) 88%, black);
-    }
     .button-outline:hover,
     .button-ghost:hover {
       background: var(--color-surface-secondary);
@@ -517,9 +503,6 @@
   }
   .button-secondary:active {
     background: color-mix(in oklab, var(--color-button-secondary) 82%, black);
-  }
-  .button-shop-pay:active {
-    background: color-mix(in oklab, var(--color-button-shop-pay) 78%, black);
   }
   .button-outline:active,
   .button-ghost:active {

@@ -40,7 +40,7 @@ No decorative eyebrow, badge, statistic, promotion, gift, discount, or threshold
 
 ## Interaction and responsive rules
 
-- Existing Hydrogen predictive search, cart drawer, product/variant flows, Customer Account OAuth, analytics consent, and Shop Pay remain functional.
+- Existing Hydrogen predictive search, cart drawer, product/variant flows, Customer Account OAuth, and analytics consent remain functional. The Partner checkout link is the direct purchase path; direct Shop Pay buttons are held back pending engraving extension verification in Shop Pay.
 - Product and collection links use Shopify route data; no product or partner prices are hard-coded.
 - On mobile, the existing accessible navigation drawer is retained and the hero becomes a single-column composition.
 - Respect `prefers-reduced-motion`; hover motion must never be required to understand a control.
